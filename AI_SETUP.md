@@ -4,8 +4,8 @@ This document explains how to set up the AI features in Resumify, including the 
 
 ## Features Added
 
-1. **AI Chatbox** - A floating chat assistant that provides resume and career advice
-2. **AI Recommendations in ATS Checker** - Personalized recommendations based on your resume and job description
+1. **AI Chatbox** - A floating chat assistant that reads the resume you have open (Builder or ATS Checker, plus the job description on the ATS page) and gives grounded feedback and rewrites. Works for guests too (general advice mode).
+2. **AI-powered ATS score** - Every ATS check blends the rule-based score 50/50 with a Gemini semantic match score, and returns an AI verdict, requirements met/missing, strengths, and recommendations.
 
 ## Prerequisites
 
@@ -32,6 +32,8 @@ Edit the `.env` file and add your Gemini API key:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
+# Optional, defaults to gemini-2.5-flash and falls back to gemini-2.0-flash
+GEMINI_MODEL=gemini-2.5-flash
 ```
 
 Make sure to also configure the other required variables:
@@ -73,13 +75,12 @@ npm start
 1. Go to the ATS Checker page
 2. Select a resume and paste a job description
 3. Click "Check ATS Score" to run the analysis
-4. After results appear, click "Get AI Tips" in the AI Recommendations section
-5. The AI will analyze your resume against the job description and provide personalized recommendations
+4. The score card shows the blended score, with the rule-based and AI semantic scores underneath, plus an AI Verdict card and AI Recommendations
 
 ## Cost Considerations
 
-The AI features use Google's Gemini 1.5 Flash model:
-- Gemini 1.5 Flash is free for development use
+The AI features use Google's Gemini Flash models (configurable via `GEMINI_MODEL`):
+- Gemini Flash has a free tier for development use
 - For production use, check Google AI pricing at https://ai.google.dev/pricing
 - Typical usage: Minimal cost for production workloads
 
@@ -98,7 +99,7 @@ Monitor your Google AI dashboard for usage and costs.
 
 If the AI service fails (e.g., API key missing, network issues), the system will:
 - Chatbox: Display an error message and suggest trying again later
-- ATS Recommendations: Fall back to generic recommendations based on ATS results
+- ATS Checker: Falls back to the rule-based score only (no AI badge) and generic recommendations
 
 ## Security Notes
 
@@ -106,3 +107,11 @@ If the AI service fails (e.g., API key missing, network issues), the system will
 - Keep your Gemini API key secure
 - Rotate your API key if it's accidentally exposed
 - The `.env.example` file shows the required variables without actual values
+
+## Pointing the client at a local server
+
+The client defaults to the deployed API. To use a local server, start the client with:
+
+```bash
+REACT_APP_API_URL=http://localhost:5000 npm start
+```

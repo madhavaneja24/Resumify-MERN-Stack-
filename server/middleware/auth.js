@@ -17,4 +17,16 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+// Attaches req.user when a valid token is present, but never blocks the request.
+const optionalAuth = async (req, res, next) => {
+  const header = req.headers.authorization;
+  if (header && header.startsWith('Bearer')) {
+    try {
+      const decoded = jwt.verify(header.split(' ')[1], process.env.JWT_SECRET);
+      req.user = await User.findById(decoded.id).select('-password');
+    } catch (err) { /* treat as guest */ }
+  }
+  next();
+};
+
+module.exports = { protect, optionalAuth };

@@ -4,9 +4,9 @@ import axios from 'axios';
 import BASE_URL from '../utils/api';
 import toast from 'react-hot-toast';
 import ResumePreview from '../components/ResumePreview';
+import { useAssistantContext } from '../context/AssistantContext';
+import downloadResumePDF from '../utils/downloadResumePDF';
 import styles from './Builder.module.css';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 
 const SECTIONS = ['Personal', 'Experience', 'Education', 'Skills', 'Projects', 'Certifications'];
 
@@ -68,43 +68,12 @@ export default function Builder() {
   const removeItem = (section, idx) =>
     setResume(r => ({ ...r, [section]: r[section].filter((_, i) => i !== idx) }));
 
+  useAssistantContext(resume);
+
   const downloadPDF = async () => {
     setDownloadingPDF(true);
     try {
-      const element = document.getElementById('resume-preview');
-      if (!element) {
-        toast.error('Resume preview not found');
-        return;
-      }
-
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff'
-      });
-
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      
-      const imgWidth = 210;
-      const pageHeight = 297;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-      let position = 0;
-
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
-
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-      }
-
-      const fileName = `${resume.personalInfo?.fullName || 'resume'}_${resume.title || 'cv'}.pdf`;
-      pdf.save(fileName);
+      await downloadResumePDF(resume);
       toast.success('PDF downloaded successfully!');
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -124,10 +93,12 @@ export default function Builder() {
           <input className="form-input" value={resume.title}
             onChange={e => setResume(r => ({...r, title: e.target.value}))}
             placeholder="Resume title" style={{marginBottom:16}} />
-          {SECTIONS.map(s => (
-            <button key={s} className={`${styles.sideBtn} ${activeSection === s ? styles.active : ''}`}
-              onClick={() => setActiveSection(s)}>{s}</button>
-          ))}
+          <div className={styles.tabs}>
+            {SECTIONS.map(s => (
+              <button key={s} className={`${styles.sideBtn} ${activeSection === s ? styles.active : ''}`}
+                onClick={() => { setActiveSection(s); setShowPreview(false); }}>{s}</button>
+            ))}
+          </div>
         </div>
         <div className={styles.sidebarBottom}>
           <button className="btn btn-primary" style={{width:'100%'}} onClick={save} disabled={saving}>

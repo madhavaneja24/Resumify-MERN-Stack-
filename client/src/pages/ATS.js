@@ -5,8 +5,8 @@ import axios from 'axios';
 import BASE_URL from '../utils/api';
 import toast from 'react-hot-toast';
 import ResumePreview from '../components/ResumePreview';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+import { useAssistantContext } from '../context/AssistantContext';
+import downloadResumePDF from '../utils/downloadResumePDF';
 import styles from './ATS.module.css';
 
 export default function ATSChecker() {
@@ -33,54 +33,24 @@ export default function ATSChecker() {
   }, [user]);
 
   useEffect(() => {
-    if (selectedId && resumes.length > 0) {
-      const resume = resumes.find(r => r._id === selectedId);
-      setSelectedResume(resume);
-    }
+    setSelectedResume(selectedId ? resumes.find(r => r._id === selectedId) || null : null);
   }, [selectedId, resumes]);
+
+  useEffect(() => {
+    setResults(null);
+    setAiRecommendations(null);
+  }, [selectedId, jobDesc]);
+
+  useAssistantContext(selectedResume, jobDesc);
 
   const downloadPDF = async () => {
     if (!selectedResume) {
       toast.error('No resume selected');
       return;
     }
-    
     setDownloadingPDF(true);
     try {
-      const element = document.getElementById('resume-preview');
-      if (!element) {
-        toast.error('Resume preview not found');
-        return;
-      }
-
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff'
-      });
-
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      
-      const imgWidth = 210;
-      const pageHeight = 297;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-      let position = 0;
-
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
-
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-      }
-
-      const fileName = `${selectedResume.personalInfo?.fullName || 'resume'}_${selectedResume.title || 'cv'}.pdf`;
-      pdf.save(fileName);
+      await downloadResumePDF(selectedResume);
       toast.success('PDF downloaded successfully!');
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -98,7 +68,9 @@ export default function ATSChecker() {
       const token = localStorage.getItem('token');
       const { data } = await axios.post(`${BASE_URL}/api/ats/check`, { resumeId: selectedId, jobDescription: jobDesc }, { headers: { Authorization: `Bearer ${token}` } });
       setResults(data);
-      toast.success('ATS analysis complete!');
+      if (data.aiAnalysis?.improvements?.length) setAiRecommendations(data.aiAnalysis.improvements);
+      setResumes(prev => prev.map(r => r._id === selectedId ? { ...r, atsScore: data.totalScore } : r));
+      toast.success(data.aiPowered ? 'AI-powered ATS analysis complete!' : 'ATS analysis complete!');
     } catch (err) { toast.error(err.response?.data?.message || 'Check failed'); }
     finally { setLoading(false); }
   };
@@ -117,7 +89,6 @@ export default function ATSChecker() {
       toast.success('AI recommendations generated!');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to get recommendations');
-      setAiRecommendations(['Add the missing keywords from the job description to your resume', 'Include more quantifiable achievements in your experience section', 'Ensure your summary aligns with the job requirements']);
     } finally {
       setLoadingRecommendations(false);
     }
@@ -179,13 +150,13 @@ export default function ATSChecker() {
 
               <div className="form-group" style={{marginBottom:20}}>
                 <label className="form-label">Job Description</label>
-                <textarea className="form-input" rows={12} value={jobDesc} onChange={e => setJobDesc(e.target.value)}
+                <textarea className="form-input" rows={10} value={jobDesc} onChange={e => setJobDesc(e.target.value)}
                   placeholder="Paste the full job description here...&#10;&#10;We're looking for a Full Stack Developer with experience in React, Node.js, MongoDB..." />
                 <span style={{fontSize:'0.75rem',color:'var(--text-dim)'}}>{jobDesc.length} characters</span>
               </div>
 
               <button className="btn btn-primary" style={{width:'100%'}} onClick={handleCheck} disabled={loading || !user || !selectedId}>
-                {loading ? '⚡ Analyzing...' : '🔍 Check ATS Score'}
+                {loading ? '⚡ Analyzing with AI...' : '🔍 Check ATS Score'}
               </button>
               {selectedResume && (
                 <button 
@@ -206,7 +177,7 @@ export default function ATSChecker() {
             {loading && (
               <div className={styles.loadingCard}>
                 <div className={styles.spinner} />
-                <p>Analyzing your resume...</p>
+                <p>Analyzing your resume with AI...</p>
               </div>
             )}
 
@@ -225,9 +196,55 @@ export default function ATSChecker() {
                     <div className={styles.scoreNum} style={{color: scoreColor(results.totalScore)}}>{results.totalScore}</div>
                     <div className={styles.scoreMax}>/100</div>
                     <div className={styles.scoreLabel}>{scoreLabel(results.totalScore)}</div>
-                    <p style={{color:'var(--text-muted)',fontSize:'0.85rem',marginTop:4}}>ATS Match Score</p>
+                    <p style={{color:'var(--text-muted)',fontSize:'0.85rem',marginTop:4}}>
+                      ATS Match Score
+                      {results.aiPowered && <span className="badge badge-accent" style={{marginLeft:8}}>✦ AI-powered</span>}
+                    </p>
+                    {results.aiPowered && (
+                      <p className={styles.scoreSplit}>Rule-based checks {results.ruleScore}/100 · AI semantic match {results.aiAnalysis.score}/100</p>
+                    )}
                   </div>
                 </div>
+
+                {results.aiAnalysis && (
+                  <div className="card">
+                    <h3 style={{marginBottom:12}}>🤖 AI Verdict</h3>
+                    {results.aiAnalysis.summary && <p className={styles.aiSummary}>{results.aiAnalysis.summary}</p>}
+                    {results.aiAnalysis.strengths.length > 0 && (
+                      <div style={{marginTop:16}}>
+                        <p className={styles.miniHeading} style={{color:'var(--success)'}}>STRENGTHS</p>
+                        <div className={styles.suggestions}>
+                          {results.aiAnalysis.strengths.map((st, i) => (
+                            <div key={i} className={styles.suggestion}>
+                              <span className={styles.suggestionDot} style={{background:'var(--success)'}} />
+                              <span>{st}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {(results.aiAnalysis.matchedSkills.length > 0 || results.aiAnalysis.missingSkills.length > 0) && (
+                      <div style={{marginTop:16}}>
+                        {results.aiAnalysis.matchedSkills.length > 0 && (
+                          <>
+                            <p className={styles.miniHeading} style={{color:'var(--success)'}}>✓ REQUIREMENTS MET</p>
+                            <div className={styles.tags} style={{marginBottom:12}}>
+                              {results.aiAnalysis.matchedSkills.map(k => <span key={k} className="badge badge-success">{k}</span>)}
+                            </div>
+                          </>
+                        )}
+                        {results.aiAnalysis.missingSkills.length > 0 && (
+                          <>
+                            <p className={styles.miniHeading} style={{color:'var(--danger)'}}>✗ REQUIREMENTS MISSING</p>
+                            <div className={styles.tags}>
+                              {results.aiAnalysis.missingSkills.map(k => <span key={k} className="badge badge-danger">{k}</span>)}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Breakdown */}
                 <div className="card">
@@ -236,7 +253,7 @@ export default function ATSChecker() {
                     <div key={b.category} className={styles.breakdownItem}>
                       <div className={styles.breakdownLabel}>
                         <span>{b.category}</span>
-                        <span style={{fontWeight:700,color:scoreColor(Math.round(b.score/b.max*100))}}>{b.score}/{b.max}</span>
+                        <span style={{fontWeight:700,color:scoreColor(Math.round(b.score/b.max*100)),flexShrink:0}}>{b.score}/{b.max}</span>
                       </div>
                       <div className={styles.progressBar}>
                         <div className={styles.progressFill}
@@ -248,7 +265,7 @@ export default function ATSChecker() {
 
                 {/* Keywords */}
                 <div className="card">
-                  <h3 style={{marginBottom:16}}>🔑 Keyword Analysis</h3>
+                  <h3 style={{marginBottom:16}}>🔑 Keyword Analysis <span className={styles.subtle}>(exact matches)</span></h3>
                   {results.keywords.found.length > 0 && (
                     <div style={{marginBottom:16}}>
                       <p style={{fontSize:'0.82rem',color:'var(--success)',fontWeight:600,marginBottom:8}}>✓ FOUND ({results.keywords.found.length})</p>
@@ -269,8 +286,8 @@ export default function ATSChecker() {
 
                 {/* AI Recommendations */}
                 <div className="card">
-                  <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16}}>
-                    <h3 style={{margin:0}}>🤖 AI Recommendations</h3>
+                  <div className={styles.cardHeaderRow}>
+                    <h3 style={{margin:0}}>✦ AI Recommendations</h3>
                     {!aiRecommendations && (
                       <button
                         className="btn btn-primary btn-sm"
@@ -291,7 +308,7 @@ export default function ATSChecker() {
                     <div className={styles.suggestions}>
                       {aiRecommendations.map((rec, i) => (
                         <div key={i} className={styles.suggestion}>
-                          <span className={styles.suggestionDot} style={{background:'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'}} />
+                          <span className={styles.suggestionDot} />
                           <span>{rec}</span>
                         </div>
                       ))}
