@@ -69,13 +69,13 @@ const resumeToText = (resume = {}) => {
 
   lines.push('Projects:');
   (resume.projects || []).forEach(pr => {
-    lines.push(`- ${pr.name || ''}${(pr.techStack || []).length ? ` [${pr.techStack.join(', ')}]` : ''}: ${pr.description || ''}`);
+    lines.push(`- ${pr.name || ''}${(pr.techStack || []).length ? ` [${pr.techStack.join(', ')}]` : ''}: ${pr.description || ''}${[pr.link, pr.github].filter(Boolean).map(u => ` (${u})`).join('')}`);
   });
   if (!(resume.projects || []).length) lines.push('  None');
 
   if ((resume.certifications || []).length) {
     lines.push('Certifications:');
-    resume.certifications.forEach(c => lines.push(`- ${c.name || ''} — ${c.issuer || ''} ${c.date || ''}`));
+    resume.certifications.forEach(c => lines.push(`- ${c.name || ''} — ${c.issuer || ''} ${c.date || ''}${c.link ? ` (${c.link})` : ''}`));
   }
   return lines.join('\n');
 };
