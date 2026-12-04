@@ -33,11 +33,13 @@ export default function ATSChecker() {
   }, [user]);
 
   useEffect(() => {
-    if (selectedId && resumes.length > 0) {
-      const resume = resumes.find(r => r._id === selectedId);
-      setSelectedResume(resume);
-    }
+    setSelectedResume(selectedId ? resumes.find(r => r._id === selectedId) || null : null);
   }, [selectedId, resumes]);
+
+  useEffect(() => {
+    setResults(null);
+    setAiRecommendations(null);
+  }, [selectedId, jobDesc]);
 
   useAssistantContext(selectedResume, jobDesc);
 
