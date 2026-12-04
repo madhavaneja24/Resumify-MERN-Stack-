@@ -17,6 +17,7 @@ const PrivateRoute = ({ children }) => {
 };
 
 function AppRoutes() {
+  const { user } = useAuth();
   return (
     <>
       <Navbar />
@@ -30,6 +31,7 @@ function AppRoutes() {
         <Route path="/ats" element={<PrivateRoute><ATSChecker /></PrivateRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <AIChatbox key={user?.token || 'guest'} />
     </>
   );
 }
@@ -40,7 +42,6 @@ export default function App() {
       <AssistantProvider>
         <BrowserRouter>
           <AppRoutes />
-          <AIChatbox />
           <Toaster position="top-center" toastOptions={{ style: { background:'#111318', color:'#e8eaf0', border:'1px solid #1e2230', maxWidth:'92vw' } }} />
         </BrowserRouter>
       </AssistantProvider>
