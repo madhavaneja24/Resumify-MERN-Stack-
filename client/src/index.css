@@ -27,6 +27,8 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: 'Sora', sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -76,6 +78,8 @@ input, textarea, select { font-family: inherit; }
 .btn-primary:hover { background: #7c75ff; transform: translateY(-1px); box-shadow: 0 0 28px rgba(108,99,255,0.45); }
 .btn-secondary { background: var(--bg-hover); color: var(--text); border: 1px solid var(--border-light); }
 .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #16a34a; }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { background: #dc2626; }
 .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
@@ -134,4 +138,14 @@ textarea.form-input { resize: vertical; min-height: 100px; }
 @media (max-width: 768px) {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .container { padding: 0 16px; }
+  .page { padding: 20px 0 96px; }
+  .card { padding: 18px; }
+}
+
+@media (max-width: 600px) {
+  /* 16px inputs stop iOS Safari from zooming on focus */
+  .form-input { font-size: 16px; }
+  .btn { padding: 11px 18px; }
+  .btn-lg { padding: 14px 22px; }
+  body.chat-open { overflow: hidden; }
 }

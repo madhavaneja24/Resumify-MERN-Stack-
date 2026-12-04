@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AssistantProvider } from './context/AssistantContext';
 import Navbar from './components/Navbar';
 import AIChatbox from './components/AIChatbox';
 import Landing from './pages/Landing';
@@ -36,11 +37,13 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppRoutes />
-        <AIChatbox />
-        <Toaster position="top-right" toastOptions={{ style: { background:'#111318', color:'#e8eaf0', border:'1px solid #1e2230' } }} />
-      </BrowserRouter>
+      <AssistantProvider>
+        <BrowserRouter>
+          <AppRoutes />
+          <AIChatbox />
+          <Toaster position="top-center" toastOptions={{ style: { background:'#111318', color:'#e8eaf0', border:'1px solid #1e2230', maxWidth:'92vw' } }} />
+        </BrowserRouter>
+      </AssistantProvider>
     </AuthProvider>
   );
 }

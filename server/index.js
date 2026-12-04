@@ -7,9 +7,7 @@ const path = require('path');
 // Load .env from server directory
 dotenv.config({ path: path.join(__dirname, '.env') });
 
-// Debug
-console.log('GEMINI_API_KEY exists:', !!process.env.GEMINI_API_KEY);
-console.log('GEMINI_API_KEY length:', process.env.GEMINI_API_KEY?.length);
+console.log('GEMINI_API_KEY configured:', !!process.env.GEMINI_API_KEY);
 
 const app = express();
 

@@ -8,6 +8,7 @@
   overflow-y: auto;
 }
 .sidebarTop { display: flex; flex-direction: column; gap: 4px; }
+.tabs { display: flex; flex-direction: column; gap: 4px; }
 .sideBtn {
   width: 100%; text-align: left; padding: 10px 14px; border-radius: var(--radius-sm);
   background: transparent; border: none; color: var(--text-muted); font-size: 0.9rem;
@@ -63,4 +64,19 @@
   .sidebarTop { flex-direction: row; flex-wrap: wrap; }
   .sideBtn { width: auto; }
   .main { padding: 20px 16px; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: flex; flex-direction: column; flex-wrap: nowrap; padding: 16px; top: 0; border-right: none; border-bottom: 1px solid var(--border); overflow: visible; }
+  .sidebarTop { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+  .sidebarTop > input { margin-bottom: 12px !important; }
+  .tabs { flex-direction: row; min-width: 0; overflow-x: auto; gap: 6px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .sideBtn { flex-shrink: 0; white-space: nowrap; padding: 8px 14px; border: 1px solid var(--border-light); border-radius: 99px; }
+  .sidebarBottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .sidebarBottom > * { margin-top: 0 !important; white-space: normal; min-width: 0; }
+  .main { max-width: 100%; }
+  .sectionHeader { flex-wrap: wrap; gap: 12px; }
+  .itemCard { padding: 16px; }
+  .previewHeader { padding: 14px; margin-bottom: 16px; }
 }

@@ -3,9 +3,9 @@ import styles from './Landing.module.css';
 
 const features = [
   { icon: '✦', title: 'Smart Resume Builder', desc: 'Build professional resumes with guided sections, real-time preview, and multiple templates.' },
-  { icon: '◈', title: 'ATS Score Checker', desc: 'Paste any job description and get instant keyword analysis with a match score out of 100.' },
+  { icon: '◈', title: 'AI ATS Score Checker', desc: 'Paste any job description and get an AI-powered match score out of 100, plus a semantic analysis of requirements you meet and miss.' },
   { icon: '◆', title: 'Keyword Intelligence', desc: 'Discover missing keywords and skills that recruiters and ATS systems are scanning for.' },
-  { icon: '⬡', title: 'Multi-Template Export', desc: 'Switch between modern, minimal, and professional resume templates with one click.' },
+  { icon: '⬡', title: 'AI Resume Assistant', desc: 'Chat with an AI coach that reads your resume and rewrites bullets, summaries, and skills to make it more accurate and impactful.' },
 ];
 
 export default function Landing() {

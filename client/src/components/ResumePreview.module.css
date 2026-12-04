@@ -1,233 +1,141 @@
+/* Black & white resume template: high contrast, print- and ATS-friendly. */
 .previewContainer {
-  background: white;
-  color: #333;
+  background: #fff;
+  color: #000;
   padding: 40px;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border: 1px solid #000;
   max-width: 800px;
   margin: 0 auto;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  line-height: 1.6;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  line-height: 1.5;
 }
 
 .pdfContainer {
-  background: white;
-  color: #333;
+  background: #fff;
+  color: #000;
   padding: 20px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: Georgia, 'Times New Roman', Times, serif;
   line-height: 1.4;
   font-size: 12px;
 }
 
 .header {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   text-align: center;
-  border-bottom: 2px solid #6c63ff;
-  padding-bottom: 20px;
+  border-bottom: 2px solid #000;
+  padding-bottom: 16px;
 }
 
 .name {
   font-size: 28px;
   font-weight: 700;
-  color: #6c63ff;
-  margin: 0 0 10px 0;
+  color: #000;
+  margin: 0 0 8px 0;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
 }
 
 .contact {
   font-size: 14px;
-  color: #666;
-  margin-bottom: 8px;
+  color: #000;
+  margin-bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
 }
-
-.contact span {
+.contact span + span::before {
+  content: '|';
   margin: 0 10px;
-}
-
-.contact span:first-child {
-  margin-left: 0;
 }
 
 .links {
   font-size: 12px;
-  color: #888;
-  margin-bottom: 15px;
+  color: #222;
+  margin-bottom: 12px;
+  word-break: break-word;
 }
+.links span { display: block; margin: 2px 0; }
 
-.links span {
-  display: block;
-  margin: 2px 0;
-}
+.summary { text-align: left; margin-top: 14px; }
+.summary p { color: #111; margin: 0; line-height: 1.5; }
 
-.summary {
-  text-align: left;
-  margin-top: 15px;
-}
-
-.summary p {
-  font-style: italic;
-  color: #555;
-  margin: 0;
-  line-height: 1.5;
-}
-
-.section {
-  margin-bottom: 25px;
-}
+.section { margin-bottom: 22px; }
 
 .sectionTitle {
-  font-size: 18px;
-  font-weight: 600;
-  color: #6c63ff;
-  margin: 0 0 15px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000;
+  margin: 0 0 12px 0;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  border-bottom: 1px solid #e0e0e0;
-  padding-bottom: 5px;
+  letter-spacing: 1.5px;
+  border-bottom: 1px solid #000;
+  padding-bottom: 4px;
 }
 
-.item {
-  margin-bottom: 20px;
-}
+.item { margin-bottom: 16px; }
 
 .itemHeader {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 5px;
-}
-
-.itemTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin: 0;
-}
-
-.itemDate {
-  font-size: 13px;
-  color: #666;
-  white-space: nowrap;
-  margin-left: 15px;
-}
-
-.itemSubheader {
-  margin-bottom: 8px;
-}
-
-.itemCompany {
-  font-size: 14px;
-  font-weight: 500;
-  color: #555;
-}
-
-.itemField {
-  font-size: 13px;
-  color: #777;
-  margin-left: 10px;
-}
-
-.itemGPA {
-  font-size: 13px;
-  color: #777;
-  margin-left: 10px;
-}
-
-.itemDescription {
-  font-size: 14px;
-  color: #555;
-  margin: 8px 0;
-  line-height: 1.5;
-}
-
-.achievements {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-.achievements li {
-  font-size: 13px;
-  color: #555;
-  margin-bottom: 4px;
-  line-height: 1.4;
-}
-
-.skillGroup {
-  margin-bottom: 15px;
-}
-
-.skillCategory {
-  font-size: 14px;
-  font-weight: 600;
-  color: #444;
-  margin: 0 0 8px 0;
-}
-
-.skillList {
-  display: flex;
+  gap: 4px 15px;
   flex-wrap: wrap;
-  gap: 8px;
+  margin-bottom: 4px;
 }
+
+.itemTitle { font-size: 15px; font-weight: 700; color: #000; margin: 0; }
+
+.itemDate { font-size: 13px; color: #000; font-style: italic; white-space: nowrap; }
+
+.itemSubheader { margin-bottom: 6px; }
+
+.itemCompany { font-size: 14px; font-weight: 600; color: #222; }
+
+.itemField,
+.itemGPA { font-size: 13px; color: #333; margin-left: 10px; }
+
+.itemDescription { font-size: 14px; color: #111; margin: 6px 0; line-height: 1.5; }
+
+.achievements { margin: 6px 0; padding-left: 20px; }
+.achievements li { font-size: 13px; color: #111; margin-bottom: 3px; line-height: 1.4; }
+
+.skillGroup { margin-bottom: 10px; }
+
+.skillCategory { font-size: 14px; font-weight: 700; color: #000; margin: 0 0 6px 0; }
+
+.skillList { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .skill {
-  background: #f0f0f0;
-  color: #555;
-  padding: 4px 8px;
-  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  padding: 2px 8px;
+  border: 1px solid #000;
   font-size: 12px;
-  border: 1px solid #ddd;
 }
 
-.projectLinks {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
+.projectLinks { display: flex; flex-direction: column; gap: 2px; }
 
-.link {
-  font-size: 12px;
-  color: #6c63ff;
-  text-decoration: none;
-}
+.link { font-size: 12px; color: #000; text-decoration: underline; word-break: break-all; }
 
-.link:hover {
-  text-decoration: underline;
-}
-
-.techStack {
-  font-size: 13px;
-  color: #555;
-  margin: 5px 0;
-}
+.techStack { font-size: 13px; color: #111; margin: 4px 0; }
 
 /* PDF specific styles */
-.pdfContainer .name {
-  font-size: 24px;
-}
+.pdfContainer .name { font-size: 24px; }
+.pdfContainer .sectionTitle { font-size: 15px; }
+.pdfContainer .itemTitle { font-size: 14px; }
+.pdfContainer .itemDescription { font-size: 12px; }
+.pdfContainer .skill { font-size: 10px; padding: 2px 6px; }
 
-.pdfContainer .sectionTitle {
-  font-size: 16px;
-}
-
-.pdfContainer .itemTitle {
-  font-size: 14px;
-}
-
-.pdfContainer .itemDescription {
-  font-size: 12px;
-}
-
-.pdfContainer .skill {
-  font-size: 10px;
-  padding: 2px 6px;
+@media (max-width: 600px) {
+  .previewContainer { padding: 20px 16px; }
+  .name { font-size: 22px; letter-spacing: 1px; }
+  .contact { font-size: 12px; }
+  .sectionTitle { font-size: 14px; }
+  .itemTitle { font-size: 14px; }
+  .itemDescription, .itemCompany { font-size: 13px; }
 }
 
 @media print {
-  .previewContainer {
-    box-shadow: none;
-    border: none;
-    margin: 0;
-    padding: 20px;
-  }
+  .previewContainer { border: none; margin: 0; padding: 20px; }
 }

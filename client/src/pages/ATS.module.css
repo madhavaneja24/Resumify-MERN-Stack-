@@ -73,3 +73,20 @@
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
 }
+
+.scoreSplit { font-size: 0.78rem; color: var(--text-dim); margin-top: 6px; }
+.aiSummary { color: var(--text); font-size: 0.92rem; line-height: 1.7; }
+.miniHeading { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 8px; }
+.cardHeaderRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.subtle { font-size: 0.78rem; font-weight: 500; color: var(--text-dim); }
+.breakdownLabel span:first-child { min-width: 0; }
+
+@media (max-width: 600px) {
+  .header { margin-bottom: 20px; }
+  .layout { gap: 16px; }
+  .scoreCard { flex-direction: column; text-align: center; gap: 12px; }
+  .loadingCard { padding: 40px 20px; }
+  .emptyResults { padding: 48px 20px; }
+  .resumePreviewSection { padding: 12px; }
+  .noResume { flex-wrap: wrap; }
+}
