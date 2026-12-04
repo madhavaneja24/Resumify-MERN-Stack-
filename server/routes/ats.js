@@ -1,5 +1,6 @@
 const express = require('express');
 const { protect, optionalAuth } = require('../middleware/auth');
+const { rateLimit } = require('../middleware/rateLimit');
 const Resume = require('../models/Resume');
 const { calculateATSScore } = require('../utils/atsCalculator');
 const { getAIATSAnalysis, getResumeRecommendations, getChatResponse } = require('../utils/aiService');
@@ -8,6 +9,8 @@ const router = express.Router();
 
 // Rule-based checks and the AI semantic score are blended 50/50 when AI is available.
 const AI_WEIGHT = 0.5;
+
+const aiLimiter = rateLimit({ windowMs: 60 * 1000, max: 15 });
 
 const scoreWithAI = async (resumeData, jobDescription) => {
   const results = calculateATSScore(resumeData, jobDescription);
@@ -45,7 +48,7 @@ router.post('/check', protect, async (req, res) => {
 });
 
 // POST /api/ats/quick  — quick check without saving (no auth required)
-router.post('/quick', async (req, res) => {
+router.post('/quick', optionalAuth, aiLimiter, async (req, res) => {
   try {
     const { resumeData, jobDescription } = req.body;
     if (!resumeData || !jobDescription)
@@ -74,7 +77,7 @@ router.post('/recommendations', protect, async (req, res) => {
 });
 
 // POST /api/ats/chat  — AI chat for resume advice (guests allowed; logged-in users can share a resume)
-router.post('/chat', optionalAuth, async (req, res) => {
+router.post('/chat', optionalAuth, aiLimiter, async (req, res) => {
   try {
     const { message, conversationHistory, resumeData, resumeId, jobDescription } = req.body;
     if (!message || !String(message).trim())

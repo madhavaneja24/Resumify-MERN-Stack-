@@ -12,6 +12,9 @@ console.log('GEMINI_API_KEY configured:', !!process.env.GEMINI_API_KEY);
 const app = express();
 
 // Middleware
+// Render terminates TLS at a proxy; trust it so req.ip is the real client IP for rate limiting.
+app.set('trust proxy', 1);
+
 app.use(cors({
   origin: [
     'https://resumify-mern-stack.vercel.app',
