@@ -111,9 +111,11 @@ ${String(jobDescription).slice(0, 8000)}`;
       async (model) => (await model.generateContent(prompt)).response.text()
     );
     const data = parseJSON(text);
+    const score = Number(data.score);
+    if (data.score === null || data.score === '' || !Number.isFinite(score)) return null;
     const list = (v, n) => (Array.isArray(v) ? v.map(String).filter(Boolean).slice(0, n) : []);
     return {
-      score: clamp(data.score, 0, 100),
+      score: clamp(score, 0, 100),
       summary: String(data.summary || ''),
       matchedSkills: list(data.matchedSkills, 20),
       missingSkills: list(data.missingSkills, 20),
